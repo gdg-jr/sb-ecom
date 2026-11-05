@@ -1,16 +1,16 @@
 package com.ecommerce.Security.jwt;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class LoginResponse {
-
+@Getter
+@Setter
+public class UserInfoResponse {
+    private Long id;
     private String jwtToken;
     private String userName;
     private List<String> roles;

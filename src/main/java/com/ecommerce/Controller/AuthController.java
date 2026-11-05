@@ -1,0 +1,122 @@
+package com.ecommerce.Controller;
+
+import com.ecommerce.Model.AppRole;
+import com.ecommerce.Model.Role;
+import com.ecommerce.Model.User;
+import com.ecommerce.Repository.RoleRepository;
+import com.ecommerce.Repository.UserRepository;
+import com.ecommerce.Security.jwt.*;
+import com.ecommerce.Security.services.UserDetailsImpl;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@RestController
+///This is generic mapping prefix for all API calls in this COntroller
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    @Autowired
+    private JwtUtils jwtUtils;
+    @Autowired
+    UserRepository userRepository;
+    @Autowired
+    PasswordEncoder encoder;
+    @Autowired
+    RoleRepository roleRepository;
+
+    @PostMapping("/signin")
+    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest){
+        Authentication authentication;
+        try{
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequest.getUsername(),
+                            loginRequest.getPassword()
+                    )
+            );
+        }catch(AuthenticationException e){
+            Map<String,Object> map = new HashMap<>();
+            map.put("message: ", "Bad Credential");
+            map.put("status:", false);
+
+            return new ResponseEntity<Object>(map, HttpStatus.BAD_REQUEST);
+        }
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        ///The below UserDetailsImpl is in place of default userImplementation that Spring has for authentication
+        ///this would have more custom controls and data as we want to use. 'Id' being one of the examples.
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        String jwtToken = jwtUtils.generateTokenFromUsername((UserDetails) userDetails);
+        List<String> roles = ((UserDetails) userDetails).getAuthorities().stream()
+                .map(item->item.getAuthority())
+                .collect(Collectors.toList());
+        UserInfoResponse response = new UserInfoResponse(userDetails.getId(),jwtToken, userDetails.getUsername(), roles);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/signup")
+    public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signupRequest){
+        if (userRepository.existsByUserName(signupRequest.getUsername())){
+            return ResponseEntity.badRequest().body(new MessageResonse("Error: Username already exist!"));
+        }
+        if (userRepository.existsByEmail(signupRequest.getEmail())){
+            return ResponseEntity.badRequest().body(new MessageResonse("Error: Email already used!"));
+        }
+
+        User user = new User(
+                signupRequest.getUsername(),
+                signupRequest.getEmail(),
+                encoder.encode(signupRequest.getPassword())
+        );
+        ///String is what user is going to pass from front end
+        Set<String> strRoles = signupRequest.getRole();
+        ///The same String list above is being converted to Role set that is defined in the code.
+        Set<Role> roles= new HashSet<>();
+
+        if (strRoles == null){
+            Role userRole = roleRepository.findByRoleName(AppRole.ROLE_USER)
+                    .orElseThrow(()-> new RuntimeException(("Error: Role is not found!")));
+            roles.add(userRole);
+        }else{
+            strRoles.forEach(role->{
+                switch (role){
+                    case "admin":
+                        Role adminRole = roleRepository.findByRoleName(AppRole.ROLE_ADMIN)
+                                .orElseThrow(()-> new RuntimeException(("Error: Role is not found!")));
+                        roles.add(adminRole);
+                        break;
+                    case "seller":
+                        Role sellerRole = roleRepository.findByRoleName(AppRole.ROLE_SELLER)
+                                .orElseThrow(()-> new RuntimeException(("Error: Role is not found!")));
+                        roles.add(sellerRole);
+                        break;
+                    default:
+                        Role userRole = roleRepository.findByRoleName(AppRole.ROLE_USER)
+                                .orElseThrow(()-> new RuntimeException(("Error: Role is not found!")));
+                        roles.add(userRole);
+                }
+            });
+        }
+        user.setRoles(roles);
+        userRepository.save(user);
+        return ResponseEntity.ok(new MessageResonse("User Registered successfully!"));
+    }
+}
