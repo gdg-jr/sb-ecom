@@ -72,8 +72,8 @@ public class WebSecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/v3/api-docs/**").permitAll()
                 .requestMatchers("/swagger-ui/**").permitAll()
-                .requestMatchers("/api/public/**").permitAll()
-                .requestMatchers("/api/admin/**").permitAll()
+                //.requestMatchers("/api/public/**").permitAll()
+                //.requestMatchers("/api/admin/**").permitAll()
                 .requestMatchers("/images/**").permitAll()
                 .anyRequest().authenticated());
         ///Form-based login (the /login page). Uncomment to enable it again, for testing.

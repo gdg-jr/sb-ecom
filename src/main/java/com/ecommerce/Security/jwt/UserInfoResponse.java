@@ -14,4 +14,11 @@ public class UserInfoResponse {
     private String jwtToken;
     private String userName;
     private List<String> roles;
+
+    /// needed when switiching from token to cookie. In that case, AllArgsConstrutor is not needed.
+    public UserInfoResponse(Long id, String userName, List<String> roles) {
+        this.id = id;
+        this.userName = userName;
+        this.roles = roles;
+    }
 }
