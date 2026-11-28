@@ -64,8 +64,8 @@ public class AuthController {
         ///The below UserDetailsImpl is in place of default userImplementation that Spring has for authentication
         ///this would have more custom controls and data as we want to use. 'Id' being one of the examples.
         UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-        String jwtToken = jwtUtils.generateTokenFromUsername((UserDetails) userDetails);
-        List<String> roles = ((UserDetails) userDetails).getAuthorities().stream()
+        String jwtToken = jwtUtils.generateTokenFromUsername( userDetails);
+        List<String> roles = ( userDetails).getAuthorities().stream()
                 .map(item->item.getAuthority())
                 .collect(Collectors.toList());
         UserInfoResponse response = new UserInfoResponse(userDetails.getId(),jwtToken, userDetails.getUsername(), roles);
@@ -84,6 +84,7 @@ public class AuthController {
         User user = new User(
                 signupRequest.getUsername(),
                 signupRequest.getEmail(),
+                ///good practice to encode the password before saving in the database
                 encoder.encode(signupRequest.getPassword())
         );
         ///String is what user is going to pass from front end
@@ -115,7 +116,9 @@ public class AuthController {
                 }
             });
         }
+        /// after all these are done, the role is added in the user for database.
         user.setRoles(roles);
+        /// then all passed in the userRepository together for database
         userRepository.save(user);
         return ResponseEntity.ok(new MessageResonse("User Registered successfully!"));
     }

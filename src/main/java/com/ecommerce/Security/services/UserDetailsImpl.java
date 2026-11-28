@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 @Data
 @NoArgsConstructor
 public class UserDetailsImpl implements UserDetails {
+    ///used for serialzation
     private static final long serialVersionUID = 1L;
 
     private Long id;
@@ -65,7 +66,7 @@ public class UserDetailsImpl implements UserDetails {
     @Override
     public String getUsername() {
         //return "";
-        return password;
+        return username;
     }
 
     @Override
