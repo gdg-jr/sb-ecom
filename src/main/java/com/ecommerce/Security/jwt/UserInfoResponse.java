@@ -1,5 +1,6 @@
 package com.ecommerce.Security.jwt;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
 @Setter
 public class UserInfoResponse {
     private Long id;
+    @JsonIgnore
     private String jwtToken;
     private String userName;
     private List<String> roles;
