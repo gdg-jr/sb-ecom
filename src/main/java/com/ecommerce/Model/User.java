@@ -67,5 +67,11 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
     private Set<Product> products;
 
+    ///mapping the cart to user
+    @ToString.Exclude
+    @OneToOne(mappedBy = "user", cascade= {CascadeType.PERSIST,CascadeType.MERGE})
+    private Cart cart;
+
+
 
 }
