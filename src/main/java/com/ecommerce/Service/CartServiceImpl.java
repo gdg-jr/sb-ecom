@@ -264,6 +264,7 @@ public class CartServiceImpl implements CartService {
         return "Product " + cartItem.getProduct().getProductName() + " is removed from the cart";
     }
 
+
     private Cart createCart(){
         Cart userCart = cartRepository.findCartByEmail(authUtil.loggedInEmail());
         if (userCart!=null) {
@@ -274,5 +275,30 @@ public class CartServiceImpl implements CartService {
         cart.setUser(authUtil.loggedInUser());
         Cart newCart = cartRepository.save(cart);
         return newCart;
+    }
+
+    @Override
+    public void updateProductInCart(Long cartId, Long productId) {
+        Cart cart = cartRepository.findCartByEmail(authUtil.loggedInEmail());
+        if (cart == null) {
+            throw new APIException("Cart not found for the logged-in user");
+        }
+
+        ///Get the product from the id passed in the API
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", "ProductId", productId));
+
+        CartItem cartItem = cartItemRepository.findCartItemByProductAndCartId(cartId, productId);
+        if (cartItem == null) {
+            throw new APIException("Product " + product.getProductName() + " does not exist in the cart");
+        }
+        ///From the total price in the cart, omitting the old product price {1000 - 100*2 = 800}
+        double cartPrice = cart.getTotalPrice() - (cartItem.getProductPrice() * cartItem.getQuantity());
+        ///Setting the new product price per unit {200}
+        cartItem.setProductPrice(product.getSpecialPrice());
+        /// Adding the new product price in total which is determined by the quantity that we have. { 800 + 200*2 = 1200}
+        cart.setTotalPrice(cartPrice +  cartItem.getProductPrice() * cartItem.getQuantity());
+        cartItem =  cartItemRepository.save(cartItem);
+        //cartRepository.save(cart);
     }
 }

@@ -2,10 +2,13 @@ package com.ecommerce.Service;
 
 import com.ecommerce.Exception.APIException;
 import com.ecommerce.Exception.ResourceNotFoundException;
+import com.ecommerce.Model.Cart;
 import com.ecommerce.Model.Category;
 import com.ecommerce.Model.Product;
+import com.ecommerce.Payload.CartDTO;
 import com.ecommerce.Payload.ProductDTO;
 import com.ecommerce.Payload.ProductResponse;
+import com.ecommerce.Repository.CartRepository;
 import com.ecommerce.Repository.CategoryRepository;
 import com.ecommerce.Repository.ProductRepository;
 import org.modelmapper.ModelMapper;
@@ -35,6 +38,11 @@ public class ProductServiceImpl implements ProductService{
     private ModelMapper modelMapper;
     @Autowired
     private FileService fileService;
+    @Autowired
+    private CartRepository cartRepository;
+    @Autowired
+    private CartService cartService;
+
     ///pulling the value set in the application properties
     @Value("${project.image}")
     private String path;
@@ -178,6 +186,19 @@ public class ProductServiceImpl implements ProductService{
         productToSave.setSpecialPrice(product.getPrice()-((product.getDiscount() * 0.01) * product.getPrice()));
 
         Product productSaved = productRepository.save(productToSave);
+
+        List<Cart> carts = cartRepository.findCartsByProductId(productId);
+
+        List<CartDTO> cartDTOs = carts.stream().map(cart ->{
+            CartDTO cartDTO = modelMapper.map(cart, CartDTO.class);
+            List<ProductDTO> products = cart.getCartItems().stream()
+                    .map(p-> modelMapper.map(p.getCart(), ProductDTO.class)).toList();
+            cartDTO.setProducts(products);
+            return cartDTO;
+        }).toList();
+
+        cartDTOs.forEach( cart -> cartService.updateProductInCart(cart.getCartId(),productId));
+
         return modelMapper.map(productSaved,ProductDTO.class);
     }
 
@@ -185,6 +206,11 @@ public class ProductServiceImpl implements ProductService{
     public ProductDTO deleteProduct(Long productId) {
         Product savedProduct = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product","Product ID",productId));
+
+        ///To delete the product for the cart as well to sync with it.
+        List<Cart> carts = cartRepository.findCartsByProductId(productId);
+        carts.forEach(cart -> cartService.deleteProductFromCart(cart.getCartId(),productId));
+
         productRepository.delete(savedProduct);
         return modelMapper.map(savedProduct, ProductDTO.class);
     }
