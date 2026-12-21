@@ -56,9 +56,9 @@ public class User {
     /// Creating the mapping table between users and addresses tables that is called 'user_address' table.
     @Getter
     @Setter
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
-    @JoinTable(name = "user_address", joinColumns = @JoinColumn(name = "user_id")
-            , inverseJoinColumns = @JoinColumn(name = "address_id"))
+    @OneToMany(mappedBy = "user", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER,orphanRemoval = true)
+//    @JoinTable(name = "user_address", joinColumns = @JoinColumn(name = "user_id")
+//            , inverseJoinColumns = @JoinColumn(name = "address_id"))
     private List<Address> addresses = new ArrayList<>();
 
 
@@ -71,7 +71,5 @@ public class User {
     @ToString.Exclude
     @OneToOne(mappedBy = "user", cascade= {CascadeType.PERSIST,CascadeType.MERGE})
     private Cart cart;
-
-
 
 }
