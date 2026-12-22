@@ -1,6 +1,6 @@
 package com.ecommerce.Payload;
 
-import com.ecommerce.Model.CartItem;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
