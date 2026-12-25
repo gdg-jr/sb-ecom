@@ -21,7 +21,7 @@ public class Order {
     private Long orderId;
 
     @Email
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false/*, unique = true*/)
     private String email;
 
     @OneToMany(mappedBy = "order",cascade = {CascadeType.PERSIST,CascadeType.MERGE})

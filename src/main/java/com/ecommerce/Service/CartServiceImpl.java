@@ -133,6 +133,11 @@ public class CartServiceImpl implements CartService {
         if (cart == null) {
             throw new ResourceNotFoundException("Cart", "CartId", cartId);
         }
+        ///An empty cart still exists (the cart row is kept for good), so tell the user it has no items.
+        ///This returns an error response with this message instead of the empty cart
+        if (cart.getCartItems().isEmpty()) {
+            throw new APIException("Your cart is empty");
+        }
         return toCartDTO(cart);
     }
 

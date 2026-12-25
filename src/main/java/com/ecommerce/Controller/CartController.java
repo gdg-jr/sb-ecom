@@ -1,5 +1,6 @@
 package com.ecommerce.Controller;
 
+import com.ecommerce.Exception.APIException;
 import com.ecommerce.Model.Cart;
 import com.ecommerce.Payload.CartDTO;
 import com.ecommerce.Repository.CartRepository;
@@ -39,6 +40,10 @@ public class CartController {
     public ResponseEntity<CartDTO> getCartByUserId() {
         String emailId = authUtil.loggedInEmail();
         Cart cart = cartRepository.findCartByEmail(emailId);
+        ///After an order the cart row is deleted, so a user may have no cart at all
+        if (cart == null) {
+            throw new APIException("Your cart is empty");
+        }
         Long cartId = cart.getCartId();
         CartDTO cartDTO = cartService.getCart(emailId, cartId);
         return new ResponseEntity<CartDTO>(cartDTO, HttpStatus.OK);
