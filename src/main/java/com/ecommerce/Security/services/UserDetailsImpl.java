@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 @Data
 @NoArgsConstructor
 public class UserDetailsImpl implements UserDetails {
-    ///used for serialzation
+    ///used for serialization
     private static final long serialVersionUID = 1L;
 
     private Long id;
@@ -27,7 +27,7 @@ public class UserDetailsImpl implements UserDetails {
     @JsonIgnore
     private String password;
 
-    ///roles and authorites assigned to the user
+    ///roles and authorities assigned to the user
     private Collection<? extends GrantedAuthority> authorities;
 
     public UserDetailsImpl(Long id, String username, String email, String password, Collection<? extends GrantedAuthority> authorities) {

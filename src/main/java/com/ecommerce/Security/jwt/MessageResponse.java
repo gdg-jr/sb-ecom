@@ -5,10 +5,10 @@ import lombok.Setter;
 
 @Setter
 @Getter
-public class MessageResonse {
+public class MessageResponse {
     private String message;
 
-    public MessageResonse(String message) {
+    public MessageResponse(String message) {
         this.message = message;
     }
 

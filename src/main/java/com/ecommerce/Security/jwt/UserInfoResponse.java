@@ -17,7 +17,7 @@ public class UserInfoResponse {
     private String userName;
     private List<String> roles;
 
-    /// needed when switiching from token to cookie. In that case, AllArgsConstrutor is not needed.
+    /// needed when switching from token to cookie. In that case, AllArgsConstructor is not needed.
     public UserInfoResponse(Long id, String userName, List<String> roles) {
         this.id = id;
         this.userName = userName;

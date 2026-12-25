@@ -19,7 +19,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,7 +26,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
-///This is generic mapping prefix for all API calls in this COntroller
+///This is generic mapping prefix for all API calls in this Controller
 @RequestMapping("/api/auth")
 public class AuthController {
 
@@ -75,10 +74,10 @@ public class AuthController {
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signupRequest){
         if (userRepository.existsByUserName(signupRequest.getUsername())){
-            return ResponseEntity.badRequest().body(new MessageResonse("Error: Username already exist!"));
+            return ResponseEntity.badRequest().body(new MessageResponse("Error: Username already exist!"));
         }
         if (userRepository.existsByEmail(signupRequest.getEmail())){
-            return ResponseEntity.badRequest().body(new MessageResonse("Error: Email already used!"));
+            return ResponseEntity.badRequest().body(new MessageResponse("Error: Email already used!"));
         }
 
         User user = new User(
@@ -120,7 +119,7 @@ public class AuthController {
         user.setRoles(roles);
         /// then all passed in the userRepository together for database
         userRepository.save(user);
-        return ResponseEntity.ok(new MessageResonse("User Registered successfully!"));
+        return ResponseEntity.ok(new MessageResponse("User Registered successfully!"));
     }
 
     @GetMapping("/username")
@@ -146,7 +145,7 @@ public class AuthController {
             return ResponseEntity.ok().body(response);
         }
         else{
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResonse("no user details found in this cookie session :( !"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new MessageResponse("no user details found in this cookie session :( !"));
         }
     }
 
@@ -158,12 +157,12 @@ public class AuthController {
 
             ResponseCookie jwtCookie = jwtUtils.getCleanJwtCookie();
             return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE,jwtCookie.toString())
-                    .body(new MessageResonse(captureuserName +" Successfully signed out successfully!"));
+                    .body(new MessageResponse(captureuserName +" Successfully signed out successfully!"));
         }
         else {
             ResponseCookie jwtCookie = jwtUtils.getCleanJwtCookie();
             return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-                    .body(new MessageResonse("Boooo... There was nobody to signout!! :D"));
+                    .body(new MessageResponse("Boooo... There was nobody to signout!! :D"));
         }
     }
 }
