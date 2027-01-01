@@ -16,7 +16,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     UserRepository userRepository;
 
     @Override
-    ///@transactional annotation tells that either the eniter operation will pass or it will rollback if it fails somewhere in between
+    ///@transactional annotation tells that either the enter operation will pass or it will rollback if it fails somewhere in between
     @Transactional
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 
